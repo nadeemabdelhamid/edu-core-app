@@ -1,17 +1,17 @@
 <?php
 
-require_once __DIR__ . '/config/local-api.php';
+require_once __DIR__ . '/config/database.php';
 
 try {
-    $result = callLocalAPI();
+    $pdo = getDB();
 
-    echo '<pre>';
-    print_r($result);
-    echo '</pre>';
+    echo "PDO database connection successful!";
+
+    echo "<pre>";
+    print_r($pdo->query("SHOW TABLES")->fetchAll());
+    echo "</pre>";
 
 } catch (Throwable $e) {
-    http_response_code(500);
-
-    echo 'Connection error: ' .
-         htmlspecialchars($e->getMessage());
+    error_log($e->getMessage());
+    echo "PDO connection failed.";
 }
