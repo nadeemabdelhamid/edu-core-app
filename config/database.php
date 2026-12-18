@@ -8,12 +8,22 @@ function getDB()
         return $pdo;
     }
 
+    $host = getenv('DB_HOST');
+    $port = getenv('DB_PORT') ?: 4000;
+    $user = getenv('DB_USER');
+    $pass = getenv('DB_PASSWORD');
+    $name = getenv('DB_NAME');
+
+    // Check environment variables without exposing credentials
+    error_log('DB_HOST: ' . ($host ? 'SET' : 'MISSING'));
+    error_log('DB_USER: ' . ($user ? 'SET' : 'MISSING'));
+    error_log('DB_PASSWORD: ' . ($pass !== false && $pass !== '' ? 'SET' : 'MISSING'));
+    error_log('DB_NAME: ' . ($name ? 'SET' : 'MISSING'));
+
     try {
-        $host = getenv('DB_HOST');
-        $port = getenv('DB_PORT') ?: 4000;
-        $user = getenv('DB_USER');
-        $pass = getenv('DB_PASSWORD');
-        $name = getenv('DB_NAME');
+        if (!$host || !$user || !$pass || !$name) {
+            throw new RuntimeException('One or more database environment variables are missing.');
+        }
 
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -27,15 +37,12 @@ function getDB()
 
         $pdo = new PDO($dsn, $user, $pass, $options);
 
+        error_log('DATABASE CONNECTION: SUCCESS');
+
         return $pdo;
 
-    } catch (PDOException $e) {
-    error_log('PDO ERROR: ' . $e->getMessage());
-    error_log('PDO MYSQL DRIVER: ' .
-        (extension_loaded('pdo_mysql') ? 'loaded' : 'missing'));
-    error_log('CA FILE EXISTS: ' .
-        (file_exists('/etc/ssl/certs/ca-certificates.crt') ? 'yes' : 'no'));
-
-    throw new RuntimeException('Database connection failed');
-}
+    } catch (Throwable $e) {
+        error_log('DATABASE ERROR: ' . $e->getMessage());
+        throw new RuntimeException('Database connection failed');
+    }
 }
