@@ -1,4 +1,3 @@
-
 <?php
 
 define('DB_HOST', getenv('DB_HOST'));
