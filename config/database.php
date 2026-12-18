@@ -30,7 +30,12 @@ function getDB()
         return $pdo;
 
     } catch (PDOException $e) {
-        error_log('Database connection error: ' . $e->getMessage());
-        throw new RuntimeException('Database connection failed');
-    }
+    error_log('PDO ERROR: ' . $e->getMessage());
+    error_log('PDO MYSQL DRIVER: ' .
+        (extension_loaded('pdo_mysql') ? 'loaded' : 'missing'));
+    error_log('CA FILE EXISTS: ' .
+        (file_exists('/etc/ssl/certs/ca-certificates.crt') ? 'yes' : 'no'));
+
+    throw new RuntimeException('Database connection failed');
+}
 }
